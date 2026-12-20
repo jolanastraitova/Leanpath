@@ -1,0 +1,16 @@
+[
+  "tests/test_leanpath.py::test_depth_bound_respected",
+  "tests/test_leanpath.py::test_detour_is_shortened",
+  "tests/test_leanpath.py::test_every_proposal_is_replayable_and_consistent",
+  "tests/test_leanpath.py::test_exact_needs_all_arguments_apply_does_not",
+  "tests/test_leanpath.py::test_hypothesis_rewriting",
+  "tests/test_leanpath.py::test_incomplete_proof_rejected",
+  "tests/test_leanpath.py::test_invalid_user_proof_rejected",
+  "tests/test_leanpath.py::test_lean_file_parser",
+  "tests/test_leanpath.py::test_one_step_goal",
+  "tests/test_leanpath.py::test_optimal_user_proof_reported_same",
+  "tests/test_leanpath.py::test_parse_print_roundtrip",
+  "tests/test_leanpath.py::test_rw_list_is_split_for_counting",
+  "tests/test_leanpath.py::test_rw_matches_lean_semantics",
+  "tests/test_leanpath.py::test_unsupported_goal_gives_clear_error"
+]
