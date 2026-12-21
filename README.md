@@ -1,13 +1,10 @@
 # leanpath – shorter alternative proofs in Lean 4 as shortest paths in a graph
 
-Graph Theory and Applications – homework (Master 1 APE).
-
 ## What it does
-You give it a Lean proof that is already finished (a `theorem … := by …` in a `.lean` file, or on the command line).
-The tool replays it, builds the proof-state graph around it, runs **Dijkstra** (NetworkX) from the initial state to
-the "no goals" state, and shows your path next to the shortest one it found.
+You give it a Lean proof that is already finished (a `theorem … := by …` in a `.lean` file, or on the command line) and satisfies required assumptions. The program replays it, builds the proof-state graph around it, runs **Dijkstra** (NetworkX) on the gradually constructed graph from the initial state to the "no goals" state, and shows your path next to the shortest one it found.
 
 ## Install and run
+It is neccessary to have Lean installed.
 ```bash
 pip install -r requirements.txt
 python -m pytest -q tests                       # 14 tests, no Lean needed
@@ -33,7 +30,7 @@ list small), but **every edge that ends up in the graph is accepted or rejected 
 read from Lean's `trace_state` output. `rfl` is always tried in Lean mode because it is stronger there (it works up
 to definitional equality, e.g. `a + 0 = a` over ℕ). The final alternative proof is re-checked by Lean as a whole.
 
-## The assignment points
+## The assignment (more details in the report)
 1. **Problem** – find and visualise a shorter tactic proof than the user's, in Lean.
 2. **Graph model** – directed graph; vertex = proof state (open goal; context is constant in this fragment);
    arc = one tactic application accepted by Lean; label = tactic text; weight w(e)=1; start = original goal;
