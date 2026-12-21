@@ -1,7 +1,7 @@
 # leanpath – shorter alternative proofs in Lean 4 as shortest paths in a graph
 
 ## What it does
-You give it a Lean proof that is already finished (a `theorem … := by …` in a `.lean` file, or on the command line) and satisfies required assumptions. The program replays it, builds the proof-state graph around it, runs **Dijkstra** (NetworkX) on the gradually constructed graph from the initial state to the "no goals" state, and shows your path next to the shortest one it found.
+You give it a Lean proof that is already finished (a `theorem … := by …` in a `.lean` file, or on the command line) and satisfies required assumptions. The program replays it, builds the proof-state graph around it, runs **Dijkstra** on the gradually constructed graph from the initial state to the "no goals" state, and shows your path next to the shortest one it found.
 
 ## Install and run
 It is neccessary to have Lean installed.
@@ -48,7 +48,7 @@ to definitional equality, e.g. `a + 0 = a` over ℕ). The final alternative proo
    3 steps shortened to 2, 1 step is impossible), compares Dijkstra with BFS on the explored graph, and checks that the
    tactic generator and the tactic model agree.
 
-## Exactness and limits (please state these in the report)
+## Exactness and limits
 * **Move set:** tactics `rw`, `apply`, `exact`, `rfl`; lemmas `add_comm add_assoc add_zero zero_add mul_comm mul_assoc
   mul_one one_mul mul_zero zero_mul left_distrib right_distrib`, plus hypotheses of the form `h : x = y`.
   `exact`/`apply` may also use the `.symm` form of a lemma/hypothesis (`--no-symm` switches that off).
