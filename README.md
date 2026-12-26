@@ -1,4 +1,4 @@
-# leanpath – shorter alternative proofs in Lean 4 as shortest paths in a graph
+# Leanpath – shorter alternative proofs in Lean 4 as shortest paths in a graph
 
 ## What it does
 You give it a Lean proof that is already finished (a `theorem … := by …` in a `.lean` file, or on the command line) and satisfies required assumptions. The program replays it, builds the proof-state graph around it, runs **Dijkstra** on the gradually constructed graph from the initial state to the "no goals" state, and shows your path next to the shortest one it found.
@@ -9,7 +9,7 @@ It is neccessary to have Lean installed.
 pip install -r requirements.txt
 python -m pytest -q tests                       # 14 tests, no Lean needed
 
-python -m leanpath examples/detour.lean --plot paths.png --plot-explored graph.png --export-graph graph.graphml
+python -m leanpath examples/example1.lean --plot example1.png --plot-explored graph.png --export-graph graph.graphml
 python -m leanpath --vars a b --goal "a + b + 0 = b + a" --proof "rw [add_assoc]; rw [add_zero]; rw [add_comm]"
 python -m leanpath my_file.lean --watch         # re-analyses every time you save the file in your editor
 python -m leanpath --list-lemmas
