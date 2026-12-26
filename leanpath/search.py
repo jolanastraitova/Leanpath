@@ -52,7 +52,7 @@ def dijkstra_search(problem: Problem, backend: Backend, max_depth: int, max_stat
                     log: Optional[Callable[[str], None]] = None, introduce_terms: bool = False):
     """Dijkstra from the initial state to TERMINAL (every edge has weight 1).
     """
-    
+
     log = log or (lambda s: None)
     start = problem.initial_state()
     sk = start.key()
@@ -124,7 +124,7 @@ def analyze(problem: Problem, user_tactics: Sequence[str], backend: Backend, max
         try:
             u_states = backend.replay(problem, split)
             steps = split
-            notes.append("`rw [a, b]` in the user's proof is counted as one step per rewrite rule.")
+            notes.append("`rw [a, b]` in the proof is counted as one step per rewrite rule.")
         except ReplayError:
             u_states = None
     else:

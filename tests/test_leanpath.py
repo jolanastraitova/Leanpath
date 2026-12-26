@@ -28,7 +28,7 @@ def test_rw_matches_lean_semantics():
     assert apply_tactic(p, p.initial_state(), "rw [add_comm]").solved
     # after the goal is closed, another tactic is an error
     with pytest.raises(TacticError):
-        apply_tactic(p, State(None), "rfl")
+        apply_tactic(p, State(()), "rfl")
     # bare-metavariable pattern is refused, as in Lean
     q = P("a", "a = a + 0")
     with pytest.raises(TacticError):

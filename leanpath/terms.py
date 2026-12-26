@@ -150,6 +150,21 @@ def parse_eq(s: str) -> Tuple[Term, Term]:
         raise ParseError(f"trailing input in {s!r}")
     return l, r
 
+def parse_stmt(s: str):
+    """`a = b → c = d → e = f` -> (premises, conclusion), each an equation (lhs, rhs)."""
+    eqs = [parse_eq(part) for part in re.split(r"→|->", s)]
+    return tuple(eqs[:-1]), eqs[-1]
+
+
+def to_pattern(t: Term, names) -> Term:
+    """Turn the variables `names` into pattern variables (`x` -> `?x`)."""
+    if isinstance(t, Var):
+        return Var("?" + t.name) if t.name in names else t
+    if isinstance(t, Add):
+        return Add(to_pattern(t.l, names), to_pattern(t.r, names))
+    if isinstance(t, Mul):
+        return Mul(to_pattern(t.l, names), to_pattern(t.r, names))
+    return t
 
 def parse_args(s: str) -> List[Term]:
     p, out = _Parser(s, holes=True), []

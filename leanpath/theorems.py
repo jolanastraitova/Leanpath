@@ -1,11 +1,10 @@
-"""The finite set of lemmas the search may use (Mathlib names, commutative-semiring fragment)."""
+"""The finite set of lemmas the search may use (names from Mathlib)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Dict, Tuple
 
-from .terms import Term, parse_eq
-
+from .terms import Term, parse_eq, to_str
 
 @dataclass(frozen=True)
 class Theorem:
@@ -13,7 +12,12 @@ class Theorem:
     lhs: Term
     rhs: Term
     vars: Tuple[str, ...]  # explicit arguments, in Mathlib's order
-    desc: str
+    desc: str = ""
+    premises: Tuple[Tuple[Term, Term], ...] = ()  # equations that must be proved first (become new goals under `apply`)
+
+    def stmt_str(self) -> str:
+        eqs = list(self.premises) + [(self.lhs, self.rhs)]
+        return " → ".join(f"{to_str(a)} = {to_str(b)}" for a, b in eqs)
 
 
 def _t(name, stmt, vars_, desc):

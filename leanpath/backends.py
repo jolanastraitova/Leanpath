@@ -124,15 +124,18 @@ class LeanBackend(Backend):
     def _first_line(m: dict) -> str:
         return (m.get("data") or "").strip().splitlines()[0] if (m.get("data") or "").strip() else "error"
 
-    def _prologue(self) -> List[str]:
-        return [self.header, "set_option autoImplicit false", ""]
+    def _prologue(self, problem: Problem) -> List[str]:
+        lines = [self.header, "set_option autoImplicit false", ""]
+        if problem.prologue:  # earlier theorems of the same file, so that `apply my_lemma` makes sense to Lean
+            lines += [problem.prologue, ""]
+        return lines
 
     # ------------------------------------------------------------------- batch
     def _batch(self, problem: Problem, items: List[Tuple[State, str]]) -> List[Result]:
-        lines, starts, ends = self._prologue(), [], []
+        lines, starts, ends = self._prologue(problem), [], []
         for st, t in items:
             starts.append(len(lines) + 1)
-            lines += [f"example {problem.binders()} : {st.goal_str()} := by", f"  {t}", "  trace_state",
+            lines += [f"example {problem.binders()} : {st.first_str()} := by", f"  {t}", "  trace_state",
                       "  all_goals sorry", ""]
             ends.append(len(lines))
         msgs = self._run("\n".join(lines) + "\n")
@@ -164,12 +167,17 @@ class LeanBackend(Backend):
 
     # ------------------------------------------------------------------- API
     def _ckey(self, problem, st, t):
-        return f"{problem.statement()}|{st.key()}|{t}"
+        return f"{problem.statement()}|{st.first_str()}|{t}"
 
     def check(self, problem, requests, prefilter=True):
+        """Lean sees only the FIRST goal of a state; the remaining goals are appended to the answer afterwards."""
         results: List[Optional[Result]] = [None] * len(requests)
         todo: List[int] = []
         sims: Dict[int, State] = {}
+
+        def wrap(st: State, r: Result) -> Result:
+            return State(r.goals + st.goals[1:]) if isinstance(r, State) else r
+
         for i, (st, t) in enumerate(requests):
             if prefilter and t != "rfl":  # `rfl` is always tried in Lean: it is stronger there (defeq)
                 try:
@@ -180,18 +188,18 @@ class LeanBackend(Backend):
             ck = self._ckey(problem, st, t)
             if ck in self.cache:
                 v = self.cache[ck]
-                results[i] = State.from_key(v[3:]) if v.startswith("OK:") else TacticError(v[4:])
+                results[i] = wrap(st, State.from_key(v[3:])) if v.startswith("OK:") else TacticError(v[4:])
             else:
                 todo.append(i)
         for k in range(0, len(todo), self.batch_size):
             chunk = todo[k:k + self.batch_size]
             res = self._batch(problem, [requests[i] for i in chunk])
             for i, r in zip(chunk, res):
-                results[i] = r
                 st, t = requests[i]
                 self.cache[self._ckey(problem, st, t)] = f"OK:{r.key()}" if isinstance(r, State) else f"ERR:{r}"
-                if i in sims and (not isinstance(r, State) or r.key() != sims[i].key()):
-                    self.disagreements.append((st.key(), t, sims[i].key(), str(r if isinstance(r, State) else r)))
+                results[i] = wrap(st, r)
+                if i in sims and (not isinstance(results[i], State) or results[i].key() != sims[i].key()):
+                    self.disagreements.append((st.key(), t, sims[i].key(), str(results[i])))
         if self.cache_file:
             with open(self.cache_file, "w", encoding="utf-8") as f:
                 json.dump(self.cache, f, ensure_ascii=False, indent=0)
@@ -199,7 +207,7 @@ class LeanBackend(Backend):
 
     def replay(self, problem, tactics):
         """Run the whole user proof in ONE Lean call, with `trace_state` after every tactic."""
-        lines = self._prologue() + [f"example {problem.binders()} : {problem.initial_state().goal_str()} := by"]
+        lines = self._prologue(problem) + [f"example {problem.binders()} : {problem.initial_state().first_str()} := by"]
         tac_lines, trace_lines = [], []
         for t in tactics:
             lines.append(f"  {t}")
