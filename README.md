@@ -4,7 +4,7 @@
 You give it a Lean proof that is already finished (a `theorem … := by …` in a `.lean` file, or on the command line) and satisfies required assumptions. The program replays it, builds the proof-state graph around it, runs **Dijkstra** on the gradually constructed graph from the initial state to the "no goals" state, and shows your path next to the shortest one it found.
 
 ## Install and run
-It is neccessary to have Lean installed.
+It is neccessary to have Lean 4 installed.
 ```bash
 pip install -r requirements.txt
 python -m pytest -q tests                       # 14 tests, no Lean needed
